@@ -1,0 +1,420 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMOS Inventory Management System</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- SheetJS for Excel import functionality -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="container">
+                <h1>AMOS Inventory Management</h1>
+                <div class="header-actions">
+                    <button class="btn btn--primary" onclick="showAddItemModal()">Add Item</button>
+                    <button class="btn btn--secondary" onclick="showAddMovementModal()">Log Movement</button>
+                    <button class="btn btn--outline" onclick="showImportSection()">Import Excel</button>
+                    <button class="btn btn--outline" onclick="exportData()">Export Data</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="app-nav">
+            <div class="container">
+                <div class="nav-items">
+                    <button class="nav-item active" onclick="showSection('dashboard')">Dashboard</button>
+                    <button class="nav-item" onclick="showSection('items')">Items</button>
+                    <button class="nav-item" onclick="showSection('storage')">Storage</button>
+                    <button class="nav-item" onclick="showSection('movements')">Movements</button>
+                    <button class="nav-item" onclick="showSection('search')">Search</button>
+                    <button class="nav-item" onclick="showSection('import')">Import</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <div class="container">
+                <!-- Dashboard Section -->
+                <section id="dashboard-section" class="section active">
+                    <h2>Dashboard Overview</h2>
+                    
+                    <!-- Category Statistics -->
+                    <div class="stats-grid">
+                        <div class="stat-card" data-category="RM">
+                            <div class="stat-header">
+                                <h3>Raw Material</h3>
+                                <span class="category-badge rm">RM</span>
+                            </div>
+                            <div class="stat-number" id="rm-count">0</div>
+                            <div class="stat-label">Items</div>
+                        </div>
+                        <div class="stat-card" data-category="TL">
+                            <div class="stat-header">
+                                <h3>Tools</h3>
+                                <span class="category-badge tl">TL</span>
+                            </div>
+                            <div class="stat-number" id="tl-count">0</div>
+                            <div class="stat-label">Items</div>
+                        </div>
+                        <div class="stat-card" data-category="ST">
+                            <div class="stat-header">
+                                <h3>Stationary</h3>
+                                <span class="category-badge st">ST</span>
+                            </div>
+                            <div class="stat-number" id="st-count">0</div>
+                            <div class="stat-label">Items</div>
+                        </div>
+                        <div class="stat-card" data-category="IT">
+                            <div class="stat-header">
+                                <h3>Information Technology</h3>
+                                <span class="category-badge it">IT</span>
+                            </div>
+                            <div class="stat-number" id="it-count">0</div>
+                            <div class="stat-label">Items</div>
+                        </div>
+                        <div class="stat-card" data-category="MS">
+                            <div class="stat-header">
+                                <h3>Miscellaneous</h3>
+                                <span class="category-badge ms">MS</span>
+                            </div>
+                            <div class="stat-number" id="ms-count">0</div>
+                            <div class="stat-label">Items</div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Movements -->
+                    <div class="recent-section">
+                        <h3>Recent Movements</h3>
+                        <div class="recent-movements" id="recent-movements">
+                            <!-- Recent movements will be populated here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Items Section -->
+                <section id="items-section" class="section">
+                    <div class="section-header">
+                        <h2>Items Management</h2>
+                        <div class="filters">
+                            <select id="category-filter" class="form-control">
+                                <option value="">All Categories</option>
+                                <option value="RM">Raw Material</option>
+                                <option value="TL">Tools</option>
+                                <option value="ST">Stationary</option>
+                                <option value="IT">Information Technology</option>
+                                <option value="MS">Miscellaneous</option>
+                            </select>
+                            <input type="text" id="items-search" class="form-control" placeholder="Search items...">
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="items-table" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Item ID</th>
+                                    <th>Item Name</th>
+                                    <th>Category</th>
+                                    <th>Unit</th>
+                                    <th>Specs</th>
+                                    <th>Total Quantity</th>
+                                    <th>Locations</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="items-table-body">
+                                <!-- Items will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Storage Section -->
+                <section id="storage-section" class="section">
+                    <h2>Storage Locations</h2>
+                    <div class="storage-grid" id="storage-grid">
+                        <!-- Storage locations will be populated here -->
+                    </div>
+                </section>
+
+                <!-- Movements Section -->
+                <section id="movements-section" class="section">
+                    <div class="section-header">
+                        <h2>Movement Log</h2>
+                        <input type="text" id="movements-search" class="form-control" placeholder="Search movements...">
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="movements-table" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>User</th>
+                                    <th>Item ID</th>
+                                    <th>Item Name</th>
+                                    <th>From</th>
+                                    <th>To</th>
+                                    <th>Quantity</th>
+                                    <th>Purpose</th>
+                                </tr>
+                            </thead>
+                            <tbody id="movements-table-body">
+                                <!-- Movements will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Search Section -->
+                <section id="search-section" class="section">
+                    <h2>Advanced Search</h2>
+                    <div class="search-form">
+                        <div class="form-group">
+                            <input type="text" id="global-search" class="form-control" placeholder="Search by Item ID, Name, Location...">
+                        </div>
+                        <div class="search-filters">
+                            <select id="search-category" class="form-control">
+                                <option value="">All Categories</option>
+                                <option value="RM">Raw Material</option>
+                                <option value="TL">Tools</option>
+                                <option value="ST">Stationary</option>
+                                <option value="IT">Information Technology</option>
+                                <option value="MS">Miscellaneous</option>
+                            </select>
+                            <select id="search-location" class="form-control">
+                                <option value="">All Locations</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="search-results" class="search-results">
+                        <!-- Search results will be populated here -->
+                    </div>
+                </section>
+
+                <!-- Import Section -->
+                <section id="import-section" class="section">
+                    <h2>Excel Import</h2>
+                    
+                    <div class="import-instructions">
+                        <h3>Import Instructions</h3>
+                        <div class="instruction-card">
+                            <h4>Excel File Format</h4>
+                            <p>Your Excel file should have the following columns in the first row:</p>
+                            <ul>
+                                <li><strong>Item_ID</strong> - Unique identifier (e.g., RM068, TL030)</li>
+                                <li><strong>Item_Name</strong> - Name of the item</li>
+                                <li><strong>Category</strong> - RM, TL, ST, IT, or MS</li>
+                                <li><strong>Unit</strong> - PIECE, BOX, PACKET, ROLL, BUNDLE, etc.</li>
+                                <li><strong>Specs</strong> - Specifications (optional)</li>
+                                <li><strong>Quantity</strong> - Current quantity</li>
+                                <li><strong>Location</strong> - Storage location (e.g., A1, B2, STORE_1)</li>
+                                <li><strong>Storage_Type</strong> - RACK or BOX</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="import-area">
+                        <div class="import-dropzone" id="import-dropzone">
+                            <div class="dropzone-content">
+                                <div class="upload-icon">📁</div>
+                                <h3>Drop Excel file here or click to browse</h3>
+                                <p>Supports .xlsx and .xls files</p>
+                                <input type="file" id="excel-file-input" accept=".xlsx,.xls" style="display: none;">
+                                <button class="btn btn--primary" onclick="document.getElementById('excel-file-input').click()">
+                                    Choose File
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="import-preview" class="import-preview hidden">
+                        <h3>Import Preview</h3>
+                        <div class="preview-stats">
+                            <span class="stat-badge">Items to Import: <span id="preview-count">0</span></span>
+                            <span class="stat-badge">Duplicates Found: <span id="duplicate-count">0</span></span>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Item ID</th>
+                                        <th>Item Name</th>
+                                        <th>Category</th>
+                                        <th>Unit</th>
+                                        <th>Quantity</th>
+                                        <th>Location</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="import-preview-body">
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="import-actions">
+                            <button class="btn btn--outline" onclick="cancelImport()">Cancel</button>
+                            <button class="btn btn--primary" onclick="confirmImport()">Import Data</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Item Modal -->
+    <div id="add-item-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Item</h3>
+                <button class="modal-close" onclick="hideModal('add-item-modal')">&times;</button>
+            </div>
+            <form id="add-item-form" class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Item ID</label>
+                    <input type="text" id="item-id" class="form-control" required placeholder="e.g., RM001, TL002">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Item Name</label>
+                    <input type="text" id="item-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="item-category" class="form-control" required>
+                        <option value="">Select Category</option>
+                        <option value="RM">Raw Material</option>
+                        <option value="TL">Tools</option>
+                        <option value="ST">Stationary</option>
+                        <option value="IT">Information Technology</option>
+                        <option value="MS">Miscellaneous</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Unit</label>
+                    <select id="item-unit" class="form-control" required>
+                        <option value="">Select Unit</option>
+                        <option value="PIECE">PIECE</option>
+                        <option value="BOX">BOX</option>
+                        <option value="PACKET">PACKET</option>
+                        <option value="ROLL">ROLL</option>
+                        <option value="BUNDLE">BUNDLE</option>
+                        <option value="RIM">RIM</option>
+                        <option value="FRAME">FRAME</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Specifications</label>
+                    <input type="text" id="item-specs" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Storage Type</label>
+                    <select id="storage-type" class="form-control" required>
+                        <option value="">Select Storage Type</option>
+                        <option value="RACK">RACK</option>
+                        <option value="BOX">BOX</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <select id="location-name" class="form-control" required>
+                        <option value="">Select Location</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Compartment</label>
+                    <select id="compartment" class="form-control" required>
+                        <option value="">Select Compartment</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" id="initial-quantity" class="form-control" required min="0">
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" onclick="hideModal('add-item-modal')">Cancel</button>
+                <button type="submit" form="add-item-form" class="btn btn--primary">Add Item</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Movement Modal -->
+    <div id="add-movement-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Log Movement</h3>
+                <button class="modal-close" onclick="hideModal('add-movement-modal')">&times;</button>
+            </div>
+            <form id="add-movement-form" class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" id="movement-date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">User Name</label>
+                    <input type="text" id="movement-user" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Item ID</label>
+                    <input type="text" id="movement-item-id" class="form-control" required list="item-ids">
+                    <datalist id="item-ids"></datalist>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">From Location</label>
+                    <input type="text" id="movement-from" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">To Location</label>
+                    <input type="text" id="movement-to" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" id="movement-quantity" class="form-control" required min="1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Purpose</label>
+                    <select id="movement-purpose" class="form-control" required>
+                        <option value="">Select Purpose</option>
+                        <option value="Assembly">Assembly</option>
+                        <option value="Testing">Testing</option>
+                        <option value="Demo">Demo</option>
+                        <option value="Sale">Sale</option>
+                        <option value="Personal Use">Personal Use</option>
+                        <option value="Repair">Repair</option>
+                        <option value="Maintenance">Maintenance</option>
+                        <option value="Training">Training</option>
+                    </select>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" onclick="hideModal('add-movement-modal')">Cancel</button>
+                <button type="submit" form="add-movement-form" class="btn btn--primary">Log Movement</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div id="import-modal" class="modal hidden">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Excel Import Results</h3>
+                <button class="modal-close" onclick="hideModal('import-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="import-results">
+                    <!-- Import results will be shown here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--primary" onclick="hideModal('import-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
