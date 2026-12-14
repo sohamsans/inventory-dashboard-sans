@@ -1,4 +1,4 @@
-# AMOS Inventory Management System (`inventory-dashboard-sans`)
+# Inventory Management System (`inventory-dashboard-sans`)
 
 ## Problem Statement
 Aerospace & UAV hardware teams need real-time tracking of composite plies, avionics, LiPo batteries, and flight-line spares.
